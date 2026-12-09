@@ -25,8 +25,22 @@ collections:
         search_fields: [nama]
         display_fields: [nama]
         required: false
+      - { label: Penulis, name: penulis, widget: string, required: false }
       - { label: Ringkasan, name: ringkasan, widget: text, required: false }
       - { label: Gambar utama, name: gambar, widget: image, required: false }
+      - { label: Keterangan gambar, name: gambar_keterangan, widget: string, required: false }
+      - { label: Kredit foto, name: gambar_kredit, widget: string, required: false, hint: "Contoh: Nama Fotografer / Wikimedia Commons (CC BY-SA 4.0)" }
+      - { label: Tautan sumber foto, name: gambar_sumber, widget: string, required: false }
+      - label: Sumber berita
+        name: sumber
+        widget: list
+        required: false
+        fields:
+          - { label: Nama sumber, name: nama, widget: string }
+          - { label: Tautan, name: url, widget: string }
+      - { label: Tag, name: tag, widget: list, required: false }
+      - { label: Jadikan berita utama, name: utama, widget: boolean, default: false }
+      - { label: Pilihan redaksi, name: pilihan, widget: boolean, default: false }
       - { label: Draf (belum terbit), name: draf, widget: boolean, default: false }
       - { label: Isi, name: body, widget: markdown }
 

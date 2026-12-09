@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block judul %}Indeks Berita · {{ situs.nama }}{% endblock judul %}
+{% block isi %}
+<header class="kepala-halaman">
+  <span class="label">Indeks berita</span>
+  <h1 data-indeks-judul>Semua berita</h1>
+</header>
+<form class="saringan" data-indeks>
+  <label>Tanggal <input type="date" name="tanggal"></label>
+  <label>Rubrik
+    <select name="rubrik"><option value="">Semua rubrik</option>{% for k in semua_kategori %}<option value="{{ k.slug }}">{{ k.nama }}</option>{% endfor %}</select>
+  </label>
+  <button type="button" class="tombol" data-indeks-reset>Semua tanggal</button>
+</form>
+<ol class="indeks" data-indeks-isi></ol>
+{% endblock isi %}

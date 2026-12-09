@@ -1,0 +1,5 @@
+<article class="kartu-kecil">
+  <a class="kartu-gambar" href="{{ a.url }}" tabindex="-1" aria-hidden="true">{% if a.gambar %}<img src="{{ a.gambar }}" alt="" loading="lazy">{% endif %}</a>
+  {% if a.kategori %}<span class="label">{{ a.kategori.nama }}</span>{% endif %}
+  <h3><a href="{{ a.url }}">{{ a.judul }}</a></h3>
+</article>

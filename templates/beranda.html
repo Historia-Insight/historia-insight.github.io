@@ -1,9 +1,61 @@
 {% extends "base.html" %}
 {% block isi %}
-{% if artikel | length == 0 %}
+{% if not utama %}
   <p class="kosong">Belum ada artikel. Mulai menulis lewat <a href="/admin/">panel menulis</a>.</p>
 {% else %}
-  <h1 class="judul-bagian">Terbaru</h1>
-  <div class="daftar">{% for a in artikel %}{% include "kartu.html" %}{% endfor %}</div>
+<section class="hero" aria-label="Berita utama">
+  <a class="hero-kartu" href="{{ utama.url }}">
+    {% if utama.gambar %}<img src="{{ utama.gambar }}" alt="">{% endif %}
+    <div class="hero-teks">
+      {% if utama.kategori %}<span class="label label-isi">{{ utama.kategori.nama }}</span>{% endif %}
+      <h1>{{ utama.judul }}</h1>
+      {% if utama.ringkasan %}<p>{{ utama.ringkasan }}</p>{% endif %}
+      <span class="meta">Oleh {{ utama.penulis }} · <time datetime="{{ utama.iso }}" data-relatif>{{ utama.tanggal }}</time> · {{ utama.menit_baca }} menit baca</span>
+    </div>
+  </a>
+  {% if sorotan | length > 0 %}
+  <h2 class="judul-blok">Sorotan</h2>
+  <div class="grid-4">{% for a in sorotan %}{% include "kartu-kecil.html" %}{% endfor %}</div>
+  {% endif %}
+</section>
+
+<div class="dua-kolom">
+  <div>
+    {% if terbaru | length > 0 %}
+    <section class="blok">
+      <div class="blok-kepala"><h2 class="judul-blok">Terbaru</h2><a href="/indeks/">Lihat semua →</a></div>
+      <div class="daftar">{% for a in terbaru %}{% include "kartu.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="blok" data-untuk-anda>
+      <div class="blok-kepala"><h2 class="judul-blok">Untuk Anda</h2></div>
+      <p class="catatan">Ikuti rubrik favoritmu. Pilihan disimpan di perangkat ini saja.</p>
+      <div class="chip-daftar">{% for k in semua_kategori %}<button type="button" class="chip" data-ikuti="{{ k.slug }}">+ {{ k.nama }}</button>{% endfor %}</div>
+      <div class="daftar" data-untuk-anda-isi></div>
+    </section>
+
+    {% for b in per_kategori %}
+    <section class="blok">
+      <div class="blok-kepala"><h2 class="judul-blok">{{ b.k.nama }}</h2><a href="{{ b.k.url }}">Lihat semua →</a></div>
+      <div class="grid-2">{% for a in b.artikel %}{% include "kartu-kecil.html" %}{% endfor %}</div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="samping">
+    {% if pilihan | length > 0 %}
+    <section class="blok kotak">
+      <h2 class="judul-blok">Pilihan Redaksi</h2>
+      <ol class="bernomor">{% for a in pilihan %}<li><a href="{{ a.url }}">{% if a.kategori %}<span class="label">{{ a.kategori.nama }}</span>{% endif %}{{ a.judul }}</a></li>{% endfor %}</ol>
+    </section>
+    {% endif %}
+    <section class="blok kotak ajakan">
+      <h2>Punya kabar dari sekitarmu?</h2>
+      <p>Kirim informasi, aspirasi, atau kabar baik. Redaksi memverifikasi sebelum tayang.</p>
+      <a class="tombol tombol-utama" href="/kirim-berita/">Kirim berita</a>
+    </section>
+  </aside>
+</div>
 {% endif %}
 {% endblock isi %}

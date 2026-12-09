@@ -1,9 +1,9 @@
 <article class="kartu">
-  {% if a.gambar %}<a href="{{ a.url }}"><img src="{{ a.gambar }}" alt="" loading="lazy"></a>{% endif %}
-  <div>
+  <a class="kartu-gambar" href="{{ a.url }}" tabindex="-1" aria-hidden="true">{% if a.gambar %}<img src="{{ a.gambar }}" alt="" loading="lazy">{% endif %}</a>
+  <div class="kartu-teks">
     {% if a.kategori %}<a class="label" href="{{ a.kategori.url }}">{{ a.kategori.nama }}</a>{% endif %}
-    <h2><a href="{{ a.url }}">{{ a.judul }}</a></h2>
+    <h3><a href="{{ a.url }}">{{ a.judul }}</a></h3>
     {% if a.ringkasan %}<p>{{ a.ringkasan }}</p>{% endif %}
-    <time datetime="{{ a.iso }}">{{ a.tanggal }}</time>
+    <time datetime="{{ a.iso }}" data-relatif>{{ a.tanggal }}</time>
   </div>
 </article>

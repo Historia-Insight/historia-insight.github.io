@@ -22,8 +22,22 @@ const BULAN: [&str; 12] = [
 struct Situs {
     nama: String,
     #[serde(default)]
+    tagline: String,
+    #[serde(default)]
     deskripsi: String,
     url: String,
+    /// Komentar & reaksi (Giscus). Kosong = tidak ditampilkan. Nilainya dari https://giscus.app
+    #[serde(default)]
+    giscus_repo: String,
+    #[serde(default)]
+    giscus_repo_id: String,
+    #[serde(default)]
+    giscus_kategori: String,
+    #[serde(default)]
+    giscus_kategori_id: String,
+    /// Alamat penerima form Kirim Berita (mis. Formspree). Kosong = form belum aktif.
+    #[serde(default)]
+    form_kirim: String,
 }
 
 /// Front matter (bagian `---` di atas file .md). Dipakai bersama oleh artikel, kategori, dan halaman.
@@ -33,10 +47,28 @@ struct Depan {
     nama: Option<String>,
     tanggal: Option<String>,
     kategori: Option<String>,
+    penulis: Option<String>,
     ringkasan: Option<String>,
     gambar: Option<String>,
+    gambar_keterangan: Option<String>,
+    gambar_kredit: Option<String>,
+    gambar_sumber: Option<String>,
+    #[serde(default)]
+    sumber: Vec<Sumber>,
+    #[serde(default)]
+    tag: Vec<String>,
+    #[serde(default)]
+    utama: bool,
+    #[serde(default)]
+    pilihan: bool,
     #[serde(default)]
     draf: bool,
+}
+
+#[derive(Deserialize, Serialize, Clone)]
+struct Sumber {
+    nama: String,
+    url: String,
 }
 
 #[derive(Serialize, Clone)]
@@ -46,15 +78,26 @@ struct Kategori {
     url: String,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 struct Artikel {
     judul: String,
     url: String,
     kategori: Option<Kategori>,
+    penulis: String,
     ringkasan: String,
     gambar: String,
+    gambar_keterangan: String,
+    gambar_kredit: String,
+    gambar_sumber: String,
+    sumber: Vec<Sumber>,
+    tag: Vec<String>,
+    utama: bool,
+    pilihan: bool,
     tanggal: String,
+    jam: String,
+    hari: String,
     iso: String,
+    menit_baca: usize,
     isi: String,
     #[serde(skip)]
     waktu: DateTime<FixedOffset>,
@@ -137,10 +180,21 @@ fn build(root: &Path, url_lokal: Option<&str>) -> Result<()> {
             judul: d.judul.unwrap_or_else(|| slug.clone()),
             url,
             kategori: kat,
+            penulis: d.penulis.unwrap_or_else(|| format!("Redaksi {}", situs.nama)),
             ringkasan: d.ringkasan.unwrap_or_default(),
             gambar: d.gambar.unwrap_or_default(),
+            gambar_keterangan: d.gambar_keterangan.unwrap_or_default(),
+            gambar_kredit: d.gambar_kredit.unwrap_or_default(),
+            gambar_sumber: d.gambar_sumber.unwrap_or_default(),
+            sumber: d.sumber,
+            tag: d.tag,
+            utama: d.utama,
+            pilihan: d.pilihan,
             tanggal: format!("{} {} {}", waktu.day(), BULAN[waktu.month0() as usize], waktu.year()),
+            jam: waktu.format("%H.%M").to_string(),
+            hari: waktu.format("%Y-%m-%d").to_string(),
             iso: waktu.to_rfc3339(),
+            menit_baca: isi.split_whitespace().count().div_ceil(200).max(1),
             isi: markdown(&isi),
             waktu,
         });
@@ -165,6 +219,8 @@ fn build(root: &Path, url_lokal: Option<&str>) -> Result<()> {
     dasar.insert("situs", &situs);
     dasar.insert("semua_kategori", &kategori);
     dasar.insert("semua_halaman", &halaman);
+    dasar.insert("tahun", &chrono::Local::now().year());
+    dasar.insert("terkini", &artikel.iter().take(5).collect::<Vec<_>>());
 
     let w = |path: &str, tpl: &str, isi: Context| -> Result<()> {
         let mut c = dasar.clone();
@@ -173,25 +229,49 @@ fn build(root: &Path, url_lokal: Option<&str>) -> Result<()> {
         tulis(&tera, &dist, path, tpl, &c)
     };
 
+    let per_kat = |slug: &str| -> Vec<&Artikel> {
+        artikel.iter().filter(|a| a.kategori.as_ref().map(|x| x.slug.as_str()) == Some(slug)).collect()
+    };
+
+    // Beranda: berita utama, sorotan, terbaru, pilihan redaksi, per kategori
+    let utama = artikel.iter().find(|a| a.utama).or(artikel.first());
+    let sisa: Vec<&Artikel> = artikel.iter().filter(|a| Some(a.url.as_str()) != utama.map(|u| u.url.as_str())).collect();
     let mut c = Context::new();
-    c.insert("artikel", &artikel);
+    c.insert("utama", &utama);
+    c.insert("sorotan", &sisa.iter().take(4).collect::<Vec<_>>());
+    c.insert("terbaru", &sisa.iter().skip(4).take(10).collect::<Vec<_>>());
+    c.insert("pilihan", &artikel.iter().filter(|a| a.pilihan).take(6).collect::<Vec<_>>());
+    let blok: Vec<_> = kategori
+        .iter()
+        .map(|k| serde_json::json!({ "k": k, "artikel": per_kat(&k.slug).into_iter().take(4).collect::<Vec<_>>() }))
+        .filter(|b| b["artikel"].as_array().is_some_and(|x| !x.is_empty()))
+        .collect();
+    c.insert("per_kategori", &blok);
     w("/", "beranda.html", c)?;
 
     for k in &kategori {
-        let isi: Vec<&Artikel> = artikel
-            .iter()
-            .filter(|a| a.kategori.as_ref().map(|x| &x.slug) == Some(&k.slug))
-            .collect();
         let mut c = Context::new();
         c.insert("k", k);
-        c.insert("artikel", &isi);
+        c.insert("artikel", &per_kat(&k.slug));
         w(&k.url, "kategori.html", c)?;
     }
     for a in &artikel {
+        // Terkait: kategori sama dulu, lalu yang terbaru lainnya.
+        let mut terkait: Vec<&Artikel> = artikel
+            .iter()
+            .filter(|x| x.url != a.url && x.kategori.as_ref().map(|k| &k.slug) == a.kategori.as_ref().map(|k| &k.slug))
+            .collect();
+        let lain: Vec<&Artikel> =
+            artikel.iter().filter(|x| x.url != a.url && !terkait.iter().any(|t| t.url == x.url)).collect();
+        terkait.extend(lain);
+        terkait.truncate(4);
         let mut c = Context::new();
         c.insert("a", a);
+        c.insert("terkait", &terkait);
         w(&a.url, "artikel.html", c)?;
     }
+    w("/indeks/", "indeks.html", Context::new())?;
+    w("/kirim-berita/", "kirim.html", Context::new())?;
     for h in &halaman {
         let mut c = Context::new();
         c.insert("h", h);
@@ -210,7 +290,10 @@ fn build(root: &Path, url_lokal: Option<&str>) -> Result<()> {
         .map(|a| {
             serde_json::json!({
                 "judul": a.judul, "url": a.url, "ringkasan": a.ringkasan,
-                "kategori": a.kategori.as_ref().map(|k| &k.nama), "tanggal": a.tanggal,
+                "kategori": a.kategori.as_ref().map(|k| &k.nama),
+                "kategori_slug": a.kategori.as_ref().map(|k| &k.slug),
+                "tanggal": a.tanggal, "hari": a.hari, "jam": a.jam, "iso": a.iso,
+                "gambar": a.gambar, "tag": a.tag,
             })
         })
         .collect();

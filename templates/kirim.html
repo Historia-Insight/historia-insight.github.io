@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block judul %}Kirim Berita · {{ situs.nama }}{% endblock judul %}
+{% block isi %}
+<div class="artikel">
+  <header class="kepala-halaman">
+    <span class="label">Kirim berita</span>
+    <h1>Punya kabar dari sekitarmu?</h1>
+    <p class="ringkasan">Kirim informasi, aspirasi, keluhan, atau kabar baik. Redaksi memverifikasi sebelum menayangkannya. Identitasmu bisa dirahasiakan.</p>
+  </header>
+  {% if situs.form_kirim %}
+  <form class="form" action="{{ situs.form_kirim }}" method="POST" enctype="multipart/form-data">
+    <fieldset><legend>Jenis kiriman</legend>
+      <label class="pilihan"><input type="radio" name="jenis" value="Informasi" checked> Informasi</label>
+      <label class="pilihan"><input type="radio" name="jenis" value="Aspirasi"> Aspirasi</label>
+      <label class="pilihan"><input type="radio" name="jenis" value="Keluhan"> Keluhan</label>
+      <label class="pilihan"><input type="radio" name="jenis" value="Kabar baik"> Kabar baik</label>
+    </fieldset>
+    <label>Judul singkat *<input name="judul" required maxlength="140"></label>
+    <label>Ceritakan selengkapnya *<textarea name="cerita" rows="7" required placeholder="Apa yang terjadi, di mana, sejak kapan, dan siapa yang terdampak?"></textarea></label>
+    <label>Lokasi<input name="lokasi"></label>
+    <label>Nama *<input name="nama" required></label>
+    <label>WhatsApp atau email *<input name="kontak" required></label>
+    <label class="pilihan"><input type="checkbox" name="rahasiakan_nama" value="ya"> Rahasiakan nama saya bila kiriman ditayangkan</label>
+    <label class="pilihan"><input type="checkbox" required> Saya menyatakan informasi ini benar dan bersedia dihubungi redaksi untuk verifikasi. Kontak saya tidak dipublikasikan.</label>
+    <input type="text" name="_gotcha" class="tersembunyi" tabindex="-1" autocomplete="off">
+    <button class="tombol tombol-utama" type="submit">Kirim ke redaksi</button>
+  </form>
+  {% else %}
+  <p class="kotak catatan">Form kiriman belum diaktifkan oleh redaksi.</p>
+  {% endif %}
+</div>
+{% endblock isi %}

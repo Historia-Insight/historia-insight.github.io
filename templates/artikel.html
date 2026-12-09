@@ -2,20 +2,54 @@
 {% block judul %}{{ a.judul }} · {{ situs.nama }}{% endblock judul %}
 {% block deskripsi %}{{ a.ringkasan }}{% endblock deskripsi %}
 {% block og_judul %}{{ a.judul }}{% endblock og_judul %}
-{% block head %}{% if a.gambar %}<meta property="og:image" content="{{ situs.url }}{{ a.gambar }}">{% endif %}{% endblock head %}
+{% block head %}<meta property="og:type" content="article">{% if a.gambar %}<meta property="og:image" content="{{ situs.url }}{{ a.gambar }}"><meta name="twitter:card" content="summary_large_image">{% endif %}{% endblock head %}
 {% block isi %}
 {% set wa = a.judul ~ " " ~ alamat %}
+<div class="progres" data-progres></div>
 <article class="artikel" data-artikel data-url="{{ a.url }}" data-judul="{{ a.judul }}">
-  {% if a.kategori %}<a class="label" href="{{ a.kategori.url }}">{{ a.kategori.nama }}</a>{% endif %}
-  <h1>{{ a.judul }}</h1>
-  {% if a.ringkasan %}<p class="ringkasan">{{ a.ringkasan }}</p>{% endif %}
-  <time datetime="{{ a.iso }}">{{ a.tanggal }}</time>
-  {% if a.gambar %}<img class="gambar-utama" src="{{ a.gambar }}" alt="">{% endif %}
+  <header class="artikel-kepala">
+    {% if a.kategori %}<a class="label" href="{{ a.kategori.url }}">{{ a.kategori.nama }}</a>{% endif %}
+    <h1>{{ a.judul }}</h1>
+    {% if a.ringkasan %}<p class="ringkasan">{{ a.ringkasan }}</p>{% endif %}
+    <div class="byline">
+      <span>Oleh <strong>{{ a.penulis }}</strong> · <time datetime="{{ a.iso }}">{{ a.tanggal }}, {{ a.jam }} WIB</time> · {{ a.menit_baca }} menit baca</span>
+      {% if a.kategori %}<button type="button" class="tombol tombol-kecil" data-ikuti="{{ a.kategori.slug }}">+ Ikuti {{ a.kategori.nama }}</button>{% endif %}
+    </div>
+  </header>
+  {% if a.gambar %}
+  <figure class="gambar-utama">
+    <img src="{{ a.gambar }}" alt="{% if a.gambar_keterangan %}{{ a.gambar_keterangan }}{% else %}{{ a.judul }}{% endif %}">
+    <figcaption>{{ a.gambar_keterangan }}{% if a.gambar_kredit %} <span class="kredit">Foto: {% if a.gambar_sumber %}<a href="{{ a.gambar_sumber }}" target="_blank" rel="noopener">{{ a.gambar_kredit }}</a>{% else %}{{ a.gambar_kredit }}{% endif %}</span>{% endif %}</figcaption>
+  </figure>
+  {% endif %}
   <div class="prosa">{{ a.isi | safe }}</div>
-  <div class="tombol-artikel">
-    <a class="tombol" href="https://wa.me/?text={{ wa | urlencode_strict }}" target="_blank" rel="noopener">Bagikan ke WhatsApp</a>
-    <button class="tombol" type="button" data-salin="{{ alamat }}">Salin tautan</button>
-    <button class="tombol" type="button" data-simpan>Simpan</button>
-  </div>
+  {% if a.sumber | length > 0 %}
+  <aside class="sumber">
+    <strong>Sumber</strong>
+    <ul>{% for s in a.sumber %}<li><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.nama }}</a></li>{% endfor %}</ul>
+  </aside>
+  {% endif %}
+  {% if a.tag | length > 0 %}<div class="tag">{% for t in a.tag %}<a href="/cari/?q={{ t | urlencode_strict }}">#{{ t }}</a>{% endfor %}</div>{% endif %}
 </article>
+
+<div class="bilah-aksi" role="toolbar" aria-label="Aksi artikel">
+  <a href="https://wa.me/?text={{ wa | urlencode_strict }}" target="_blank" rel="noopener">Bagikan</a>
+  <button type="button" data-salin="{{ alamat }}">Salin tautan</button>
+  <button type="button" data-simpan>Simpan</button>
+  <button type="button" data-huruf aria-label="Ukuran huruf">Aa</button>
+</div>
+
+{% if situs.giscus_repo and situs.giscus_kategori_id %}
+<section class="artikel komentar">
+  <h2 class="judul-blok">Komentar</h2>
+  <script src="https://giscus.app/client.js" data-repo="{{ situs.giscus_repo }}" data-repo-id="{{ situs.giscus_repo_id }}" data-category="{{ situs.giscus_kategori }}" data-category-id="{{ situs.giscus_kategori_id }}" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="id" data-loading="lazy" crossorigin="anonymous" async></script>
+</section>
+{% endif %}
+
+{% if terkait | length > 0 %}
+<section class="blok terkait">
+  <h2 class="judul-blok">Berita lainnya</h2>
+  <div class="grid-4">{% for a in terkait %}{% include "kartu-kecil.html" %}{% endfor %}</div>
+</section>
+{% endif %}
 {% endblock isi %}

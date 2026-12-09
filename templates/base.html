@@ -3,38 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block judul %}{{ situs.nama }}{% endblock judul %}</title>
+<title>{% block judul %}{{ situs.nama }}{% if situs.tagline %} - {{ situs.tagline }}{% endif %}{% endblock judul %}</title>
 <meta name="description" content="{% block deskripsi %}{{ situs.deskripsi }}{% endblock deskripsi %}">
 <link rel="canonical" href="{{ alamat }}">
+<meta property="og:site_name" content="{{ situs.nama }}">
 <meta property="og:title" content="{% block og_judul %}{{ situs.nama }}{% endblock og_judul %}">
 <meta property="og:url" content="{{ alamat }}">
 {% block head %}{% endblock head %}
-<script>if(localStorage.getItem('tema')==='gelap'||(!localStorage.getItem('tema')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('gelap')</script>
+<script>if(localStorage.getItem('tema')==='gelap'||(!localStorage.getItem('tema')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('gelap');if(localStorage.getItem('huruf'))document.documentElement.dataset.huruf=localStorage.getItem('huruf')</script>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
+<div class="bilah-atas">
+  <div class="wadah bilah-atas-isi">
+    <span data-hari-ini></span>
+    <nav aria-label="Tautan cepat">
+      <a href="/indeks/">Indeks berita</a>
+      <a href="/kirim-berita/">Kirim berita</a>
+      <a href="/tersimpan/">Tersimpan</a>
+    </nav>
+  </div>
+</div>
 <header class="kepala">
   <div class="wadah kepala-isi">
-    <a class="logo" href="/">{{ situs.nama }}</a>
-    <nav class="menu">
+    <a class="logo" href="/">
+      <span class="logo-tanda" aria-hidden="true">{{ situs.nama | truncate(length=1, end="") }}</span>
+      <span><span class="logo-nama">{{ situs.nama }}</span>{% if situs.tagline %}<span class="logo-tagline">{{ situs.tagline }}</span>{% endif %}</span>
+    </a>
+    <nav class="menu" aria-label="Menu utama">
+      <a href="/">Beranda</a>
       {% for k in semua_kategori %}<a href="{{ k.url }}">{{ k.nama }}</a>{% endfor %}
     </nav>
     <div class="aksi">
-      <a href="/cari/" aria-label="Cari">Cari</a>
-      <a href="/tersimpan/" aria-label="Artikel tersimpan">Tersimpan</a>
-      <button type="button" data-tema aria-label="Ganti mode gelap">◐</button>
+      <a class="ikon" href="/cari/" aria-label="Cari"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+      <button class="ikon" type="button" data-tema aria-label="Ganti mode gelap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     </div>
   </div>
 </header>
-<main class="wadah">
+{% if terkini | length > 0 %}
+<div class="wadah">
+  <div class="ticker">
+    <span class="ticker-label">TERKINI</span>
+    <div class="ticker-jalur"><div class="ticker-isi">
+      {% for t in terkini %}<a href="{{ t.url }}">{{ t.judul }}</a>{% endfor %}
+      {% for t in terkini %}<a href="{{ t.url }}" aria-hidden="true" tabindex="-1">{{ t.judul }}</a>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endif %}
+<main class="wadah utama">
 {% block isi %}{% endblock isi %}
 </main>
 <footer class="kaki">
-  <div class="wadah">
-    <strong>{{ situs.nama }}</strong>
-    {% if situs.deskripsi %}<p>{{ situs.deskripsi }}</p>{% endif %}
-    <nav>{% for h in semua_halaman %}<a href="{{ h.url }}">{{ h.judul }}</a>{% endfor %}</nav>
+  <div class="wadah kaki-isi">
+    <div>
+      <a class="logo" href="/"><span class="logo-tanda" aria-hidden="true">{{ situs.nama | truncate(length=1, end="") }}</span><span class="logo-nama">{{ situs.nama }}</span></a>
+      {% if situs.deskripsi %}<p>{{ situs.deskripsi }}</p>{% endif %}
+    </div>
+    {% if semua_kategori | length > 0 %}<nav><strong>Rubrik</strong>{% for k in semua_kategori %}<a href="{{ k.url }}">{{ k.nama }}</a>{% endfor %}</nav>{% endif %}
+    <nav><strong>{{ situs.nama }}</strong>{% for h in semua_halaman %}<a href="{{ h.url }}">{{ h.judul }}</a>{% endfor %}<a href="/indeks/">Indeks berita</a><a href="/kirim-berita/">Kirim berita</a></nav>
   </div>
+  <div class="wadah hak-cipta">© {{ tahun }} {{ situs.nama }}. Foto: Wikimedia Commons sesuai lisensi masing-masing.</div>
 </footer>
 <script src="/assets/app.js"></script>
 </body>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block judul %}Cari · {{ situs.nama }}{% endblock judul %}
 {% block isi %}
-<h1 class="judul-bagian">Cari</h1>
+<header class="kepala-halaman"><span class="label">Pencarian</span><h1>Cari berita</h1></header>
 <input class="kotak-cari" type="search" placeholder="Ketik kata kunci…" data-cari autofocus>
 <div class="daftar" data-hasil></div>
 {% endblock isi %}
