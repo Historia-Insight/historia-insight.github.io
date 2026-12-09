@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block isi %}
+{% if artikel | length == 0 %}
+  <p class="kosong">Belum ada artikel. Mulai menulis lewat <a href="/admin/">panel menulis</a>.</p>
+{% else %}
+  <h1 class="judul-bagian">Terbaru</h1>
+  <div class="daftar">{% for a in artikel %}{% include "kartu.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock isi %}

@@ -1,0 +1,51 @@
+backend:
+  name: github
+  repo: historia-insight/historia-insight.github.io
+  branch: main
+
+media_folder: static/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: artikel
+    label: Artikel
+    folder: content/artikel
+    create: true
+    slug: "{{slug}}"
+    summary: "{{judul}}"
+    sortable_fields: [tanggal, judul]
+    fields:
+      - { label: Judul, name: judul, widget: string }
+      - { label: Tanggal, name: tanggal, widget: datetime, format: "YYYY-MM-DDTHH:mm:ssZ" }
+      - label: Kategori
+        name: kategori
+        widget: relation
+        collection: kategori
+        value_field: "{{slug}}"
+        search_fields: [nama]
+        display_fields: [nama]
+        required: false
+      - { label: Ringkasan, name: ringkasan, widget: text, required: false }
+      - { label: Gambar utama, name: gambar, widget: image, required: false }
+      - { label: Draf (belum terbit), name: draf, widget: boolean, default: false }
+      - { label: Isi, name: body, widget: markdown }
+
+  - name: kategori
+    label: Kategori
+    folder: content/kategori
+    create: true
+    identifier_field: nama
+    slug: "{{nama}}"
+    fields:
+      - { label: Nama, name: nama, widget: string }
+
+  - name: halaman
+    label: Halaman
+    folder: content/halaman
+    create: true
+    identifier_field: judul
+    slug: "{{judul}}"
+    fields:
+      - { label: Judul, name: judul, widget: string }
+      - { label: Draf (belum terbit), name: draf, widget: boolean, default: false }
+      - { label: Isi, name: body, widget: markdown }

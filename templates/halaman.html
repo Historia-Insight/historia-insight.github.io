@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block judul %}{{ h.judul }} · {{ situs.nama }}{% endblock judul %}
+{% block isi %}
+<article class="artikel">
+  <h1>{{ h.judul }}</h1>
+  <div class="prosa">{{ h.isi | safe }}</div>
+</article>
+{% endblock isi %}

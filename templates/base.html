@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block judul %}{{ situs.nama }}{% endblock judul %}</title>
+<meta name="description" content="{% block deskripsi %}{{ situs.deskripsi }}{% endblock deskripsi %}">
+<link rel="canonical" href="{{ alamat }}">
+<meta property="og:title" content="{% block og_judul %}{{ situs.nama }}{% endblock og_judul %}">
+<meta property="og:url" content="{{ alamat }}">
+{% block head %}{% endblock head %}
+<script>if(localStorage.getItem('tema')==='gelap'||(!localStorage.getItem('tema')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('gelap')</script>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="kepala">
+  <div class="wadah kepala-isi">
+    <a class="logo" href="/">{{ situs.nama }}</a>
+    <nav class="menu">
+      {% for k in semua_kategori %}<a href="{{ k.url }}">{{ k.nama }}</a>{% endfor %}
+    </nav>
+    <div class="aksi">
+      <a href="/cari/" aria-label="Cari">Cari</a>
+      <a href="/tersimpan/" aria-label="Artikel tersimpan">Tersimpan</a>
+      <button type="button" data-tema aria-label="Ganti mode gelap">◐</button>
+    </div>
+  </div>
+</header>
+<main class="wadah">
+{% block isi %}{% endblock isi %}
+</main>
+<footer class="kaki">
+  <div class="wadah">
+    <strong>{{ situs.nama }}</strong>
+    {% if situs.deskripsi %}<p>{{ situs.deskripsi }}</p>{% endif %}
+    <nav>{% for h in semua_halaman %}<a href="{{ h.url }}">{{ h.judul }}</a>{% endfor %}</nav>
+  </div>
+</footer>
+<script src="/assets/app.js"></script>
+</body>
+</html>

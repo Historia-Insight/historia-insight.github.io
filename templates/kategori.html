@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block judul %}{{ k.nama }} · {{ situs.nama }}{% endblock judul %}
+{% block isi %}
+<h1 class="judul-bagian">{{ k.nama }}</h1>
+{% if artikel | length == 0 %}<p class="kosong">Belum ada artikel di kategori ini.</p>{% endif %}
+<div class="daftar">{% for a in artikel %}{% include "kartu.html" %}{% endfor %}</div>
+{% endblock isi %}
