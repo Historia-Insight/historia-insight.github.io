@@ -5,9 +5,59 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(
 let dataArtikel;
 const ambilData = () => (dataArtikel ??= fetch('/cari.json').then((r) => r.json()));
 
-// Tanggal hari ini di bilah atas
+// Tanggal & jam (WIB) di bawah logo
 const hariIni = $('[data-hari-ini]');
-if (hariIni) hariIni.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+if (hariIni) hariIni.textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date());
+const jam = $('[data-jam]');
+if (jam) {
+  const format = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' });
+  const detak = () => { jam.textContent = `${format.format(new Date())} WIB`; };
+  detak();
+  setInterval(detak, 15000);
+}
+
+// Kepala mengecil saat digulir
+const kepala = $('[data-kepala]');
+if (kepala) {
+  let atas = true;
+  const cek = () => {
+    const sekarang = scrollY < 40;
+    if (sekarang !== atas) { atas = sekarang; document.body.classList.toggle('menggulir', !atas); }
+  };
+  addEventListener('scroll', cek, { passive: true });
+  cek();
+}
+
+// Menu: tandai halaman aktif + penanda yang bergeser mengikuti kursor
+const menu = $('[data-menu]');
+if (menu) {
+  const penanda = menu.querySelector('.menu-penanda');
+  const tautan = [...menu.querySelectorAll('a')];
+  const aktif = tautan.filter((a) => a.getAttribute('href') !== '/' ? location.pathname.startsWith(a.getAttribute('href')) : location.pathname === '/')[0];
+  aktif?.setAttribute('aria-current', 'page');
+  const pindah = (a) => {
+    if (!a) { penanda.style.opacity = 0; return; }
+    penanda.style.left = `${a.offsetLeft}px`;
+    penanda.style.width = `${a.offsetWidth}px`;
+    penanda.style.opacity = 1;
+  };
+  tautan.forEach((a) => a.addEventListener('mouseenter', () => pindah(a)));
+  menu.addEventListener('mouseleave', () => pindah(aktif));
+  addEventListener('resize', () => pindah(aktif));
+  pindah(aktif);
+  aktif?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+// Pintasan: Ctrl/Cmd + K atau "/" untuk mencari
+addEventListener('keydown', (e) => {
+  const mengetik = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') || (e.key === '/' && !mengetik)) {
+    e.preventDefault();
+    const kotak = $('[data-cari]');
+    if (kotak) kotak.focus();
+    else location.href = '/cari/';
+  }
+});
 
 // Waktu relatif ("2 jam lalu")
 for (const t of $$('time[data-relatif]')) {
@@ -22,6 +72,7 @@ for (const t of $$('time[data-relatif]')) {
 $('[data-tema]')?.addEventListener('click', () => {
   const gelap = document.documentElement.classList.toggle('gelap');
   localStorage.setItem('tema', gelap ? 'gelap' : 'terang');
+  $('meta[name=theme-color]').content = gelap ? '#000000' : '#f6f4ef';
 });
 
 // Bilah progres baca

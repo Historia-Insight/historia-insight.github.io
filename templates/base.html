@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f4ef">
 <title>{% block judul %}{{ situs.nama }}{% if situs.tagline %} - {{ situs.tagline }}{% endif %}{% endblock judul %}</title>
 <meta name="description" content="{% block deskripsi %}{{ situs.deskripsi }}{% endblock deskripsi %}">
 <link rel="canonical" href="{{ alamat }}">
@@ -10,47 +11,52 @@
 <meta property="og:title" content="{% block og_judul %}{{ situs.nama }}{% endblock og_judul %}">
 <meta property="og:url" content="{{ alamat }}">
 {% block head %}{% endblock head %}
-<script>if(localStorage.getItem('tema')==='gelap'||(!localStorage.getItem('tema')&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('gelap');if(localStorage.getItem('huruf'))document.documentElement.dataset.huruf=localStorage.getItem('huruf')</script>
+<script>if(localStorage.getItem('tema')==='gelap'||(!localStorage.getItem('tema')&&matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('gelap');document.querySelector('meta[name=theme-color]').content='#000000'}if(localStorage.getItem('huruf'))document.documentElement.dataset.huruf=localStorage.getItem('huruf')</script>
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-<div class="bilah-atas">
-  <div class="wadah bilah-atas-isi">
-    <span data-hari-ini></span>
-    <nav aria-label="Tautan cepat">
-      <a href="/indeks/">Indeks berita</a>
-      <a href="/kirim-berita/">Kirim berita</a>
-      <a href="/tersimpan/">Tersimpan</a>
-    </nav>
-  </div>
-</div>
-<header class="kepala">
+<header class="kepala" data-kepala>
   <div class="wadah kepala-isi">
     <a class="logo" href="/">
       <span class="logo-tanda" aria-hidden="true">{{ situs.nama | truncate(length=1, end="") }}</span>
-      <span><span class="logo-nama">{{ situs.nama }}</span>{% if situs.tagline %}<span class="logo-tagline">{{ situs.tagline }}</span>{% endif %}</span>
+      <span class="logo-teks">
+        <span class="logo-nama">{{ situs.nama }}</span>
+        <span class="logo-waktu"><span data-hari-ini></span><span class="jam" data-jam></span></span>
+      </span>
     </a>
-    <nav class="menu" aria-label="Menu utama">
+    <nav class="menu" aria-label="Menu utama" data-menu>
       <a href="/">Beranda</a>
       {% for k in semua_kategori %}<a href="{{ k.url }}">{{ k.nama }}</a>{% endfor %}
+      <span class="menu-penanda" aria-hidden="true"></span>
     </nav>
     <div class="aksi">
-      <a class="ikon" href="/cari/" aria-label="Cari"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
-      <button class="ikon" type="button" data-tema aria-label="Ganti mode gelap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <a class="cari-pil" href="/cari/" aria-label="Cari berita">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="cari-teks">Cari berita…</span><kbd>Ctrl K</kbd>
+      </a>
+      <button class="saklar-tema" type="button" data-tema aria-label="Ganti mode gelap">
+        <span class="saklar-bulat">
+          <svg class="ikon-matahari" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="ikon-bulan" viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="kepala-bawah">
+    <div class="wadah kepala-bawah-isi">
+      {% if terkini | length > 0 %}
+      <span class="langsung"><i aria-hidden="true"></i>Terkini</span>
+      <div class="ticker-jalur"><div class="ticker-isi">
+        {% for t in terkini %}<a href="{{ t.url }}">{{ t.judul }}</a>{% endfor %}
+        {% for t in terkini %}<a href="{{ t.url }}" aria-hidden="true" tabindex="-1">{{ t.judul }}</a>{% endfor %}
+      </div></div>
+      {% endif %}
+      <nav class="tautan-cepat" aria-label="Tautan cepat">
+        <a href="/indeks/">Indeks</a><a href="/kirim-berita/">Kirim berita</a><a href="/tersimpan/">Tersimpan</a>
+      </nav>
     </div>
   </div>
 </header>
-{% if terkini | length > 0 %}
-<div class="wadah">
-  <div class="ticker">
-    <span class="ticker-label">TERKINI</span>
-    <div class="ticker-jalur"><div class="ticker-isi">
-      {% for t in terkini %}<a href="{{ t.url }}">{{ t.judul }}</a>{% endfor %}
-      {% for t in terkini %}<a href="{{ t.url }}" aria-hidden="true" tabindex="-1">{{ t.judul }}</a>{% endfor %}
-    </div></div>
-  </div>
-</div>
-{% endif %}
 <main class="wadah utama">
 {% block isi %}{% endblock isi %}
 </main>
