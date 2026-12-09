@@ -18,7 +18,6 @@
 <header class="kepala" data-kepala>
   <div class="wadah kepala-isi">
     <a class="logo" href="/">
-      <span class="logo-tanda" aria-hidden="true">{{ situs.nama | truncate(length=1, end="") }}</span>
       <span class="logo-teks">
         <span class="logo-nama">{{ situs.nama }}</span>
         <span class="logo-waktu"><span data-hari-ini></span><span class="jam" data-jam></span></span>
@@ -63,7 +62,7 @@
 <footer class="kaki">
   <div class="wadah kaki-isi">
     <div>
-      <a class="logo" href="/"><span class="logo-tanda" aria-hidden="true">{{ situs.nama | truncate(length=1, end="") }}</span><span class="logo-nama">{{ situs.nama }}</span></a>
+      <a class="logo" href="/"><span class="logo-nama">{{ situs.nama }}</span></a>
       {% if situs.deskripsi %}<p>{{ situs.deskripsi }}</p>{% endif %}
     </div>
     {% if semua_kategori | length > 0 %}<nav><strong>Rubrik</strong>{% for k in semua_kategori %}<a href="{{ k.url }}">{{ k.nama }}</a>{% endfor %}</nav>{% endif %}
