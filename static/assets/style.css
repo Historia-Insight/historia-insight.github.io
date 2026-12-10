@@ -25,19 +25,19 @@ img { max-width: 100%; display: block; }
   backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
   border-bottom: 1px solid var(--garis);
   transition: transform .3s ease;
+  --bawah: 42px; margin-bottom: var(--bawah); /* ruang tetap untuk baris Terkini */
 }
 .kepala::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
   background: linear-gradient(90deg, transparent, var(--aksen), var(--aksen-2), transparent); opacity: .55; }
-.kepala-isi { display: flex; align-items: center; gap: 24px; min-height: 72px; transition: min-height .25s ease; }
-.menggulir .kepala-isi { min-height: 58px; }
+.kepala-isi { display: flex; align-items: center; gap: 24px; min-height: 68px; }
 
 .logo { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
 .logo-teks { display: grid; }
 .logo-nama { display: block; font: 700 1.45rem/1.1 var(--serif); letter-spacing: -.02em; }
-.logo-waktu { display: flex; gap: 6px; font-size: .72rem; color: var(--redup); letter-spacing: .02em; transition: opacity .2s, max-height .25s; max-height: 20px; overflow: hidden; }
+.logo-waktu { display: flex; gap: 6px; font-size: .72rem; color: var(--redup); letter-spacing: .02em; transition: opacity .2s; }
 .logo-waktu .jam { font-variant-numeric: tabular-nums; color: var(--aksen); font-weight: 600; }
 .logo-waktu .jam:not(:empty)::before { content: "•"; color: var(--redup); margin-right: 6px; }
-.menggulir .logo-waktu { opacity: 0; max-height: 0; }
+.menggulir .logo-waktu { opacity: 0; }
 
 .menu { position: relative; display: flex; gap: 2px; flex: 1; justify-content: center; overflow-x: auto; scrollbar-width: none; padding: 4px; }
 .menu::-webkit-scrollbar { display: none; }
@@ -67,9 +67,11 @@ kbd { font: 600 .7rem var(--sans); padding: 3px 7px; border-radius: 6px; border:
 .gelap .ikon-matahari { opacity: 0; transform: rotate(90deg) scale(.5); }
 
 /* Baris bawah kepala: terkini + tautan cepat (tersembunyi saat digulir) */
-.kepala-bawah { border-top: 1px solid var(--garis); max-height: 44px; overflow: hidden; transition: max-height .3s ease, opacity .2s, border-color .3s; }
-.menggulir .kepala-bawah { max-height: 0; opacity: 0; border-color: transparent; }
-.kepala-bawah-isi { display: flex; align-items: center; gap: 14px; height: 42px; font-size: .84rem; }
+.kepala-bawah { position: absolute; top: 100%; left: 0; right: 0; height: var(--bawah); overflow: hidden;
+  background: color-mix(in srgb, var(--latar) 94%, transparent); border-bottom: 1px solid var(--garis);
+  transition: opacity .2s ease, transform .25s ease, visibility .25s; }
+.menggulir .kepala-bawah { opacity: 0; transform: translateY(-6px); visibility: hidden; pointer-events: none; }
+.kepala-bawah-isi { display: flex; align-items: center; gap: 14px; height: 100%; font-size: .84rem; }
 .langsung { display: inline-flex; align-items: center; gap: 8px; flex: none; font-weight: 700; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--aksen); }
 .langsung i { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--aksen); }
 .langsung i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--aksen); animation: denyut 1.6s ease-out infinite; }
@@ -228,7 +230,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--aksen); out
   .kepala-isi { flex-wrap: wrap; gap: 0 16px; padding-top: 10px; }
   .aksi { margin-left: auto; }
   .menu { order: 3; flex-basis: 100%; justify-content: flex-start; margin: 4px -4px 2px; }
-  .menggulir .kepala-isi { padding-top: 6px; }
   .kepala-turun .kepala { transform: translateY(-101%); }
   .menu { mask-image: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 36px), transparent); }
   .dua-kolom { grid-template-columns: 1fr; gap: 0; }
@@ -243,7 +244,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--aksen); out
 
   /* Kepala ringkas */
   .kepala-isi { gap: 0 10px; padding-top: 8px; min-height: 52px; }
-  .menggulir .kepala-isi { min-height: 48px; }
+  .kepala { --bawah: 36px; }
   .logo { flex: 1; min-width: 0; gap: 10px; }
   .logo-nama { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .aksi { gap: 8px; margin-left: 0; }
@@ -254,7 +255,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--aksen); out
   .logo-waktu .jam::before { display: none; }
   .menu { margin: 2px -4px 0; }
   .menu a { padding: 7px 12px; font-size: .88rem; }
-  .kepala-bawah-isi { height: 36px; font-size: .8rem; }
+  .kepala-bawah-isi { font-size: .8rem; }
 
   /* Judul blok */
   .blok { margin-top: 32px; }

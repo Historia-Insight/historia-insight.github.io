@@ -22,13 +22,16 @@ if (kepala) {
   let atas = true;
   let terakhir = scrollY;
   const cek = () => {
-    const sekarang = scrollY < 40;
-    if (sekarang !== atas) { atas = sekarang; document.body.classList.toggle('menggulir', !atas); }
+    // Abaikan efek pantulan (rubber-band) di ujung atas/bawah halaman
+    const y = Math.min(Math.max(scrollY, 0), document.documentElement.scrollHeight - innerHeight);
+    // Jarak aman: berubah di 60 px, kembali hanya di bawah 10 px
+    if (atas && y > 60) { atas = false; document.body.classList.add('menggulir'); }
+    else if (!atas && y < 10) { atas = true; document.body.classList.remove('menggulir'); }
     // Di layar kecil: sembunyikan header saat menggulir ke bawah, tampilkan saat ke atas
-    const selisih = scrollY - terakhir;
-    if (Math.abs(selisih) > 6) {
-      document.body.classList.toggle('kepala-turun', selisih > 0 && scrollY > 160);
-      terakhir = scrollY;
+    const selisih = y - terakhir;
+    if (Math.abs(selisih) > 12) {
+      document.body.classList.toggle('kepala-turun', selisih > 0 && y > 160);
+      terakhir = y;
     }
   };
   addEventListener('scroll', cek, { passive: true });
