@@ -20,9 +20,16 @@ if (jam) {
 const kepala = $('[data-kepala]');
 if (kepala) {
   let atas = true;
+  let terakhir = scrollY;
   const cek = () => {
     const sekarang = scrollY < 40;
     if (sekarang !== atas) { atas = sekarang; document.body.classList.toggle('menggulir', !atas); }
+    // Di layar kecil: sembunyikan header saat menggulir ke bawah, tampilkan saat ke atas
+    const selisih = scrollY - terakhir;
+    if (Math.abs(selisih) > 6) {
+      document.body.classList.toggle('kepala-turun', selisih > 0 && scrollY > 160);
+      terakhir = scrollY;
+    }
   };
   addEventListener('scroll', cek, { passive: true });
   cek();
@@ -101,7 +108,7 @@ $('[data-huruf]')?.addEventListener('click', () => {
 // Salin tautan
 $('[data-salin]')?.addEventListener('click', async (e) => {
   await navigator.clipboard.writeText(e.currentTarget.dataset.salin);
-  e.currentTarget.textContent = 'Tersalin ✓';
+  e.currentTarget.querySelector('span').textContent = 'Tersalin ✓';
 });
 
 // Simpan artikel
@@ -110,7 +117,7 @@ if (artikel && tombolSimpan) {
   const url = artikel.dataset.url;
   const tampil = () => {
     const ada = simpanan('tersimpan').some((x) => x.url === url);
-    tombolSimpan.textContent = ada ? 'Tersimpan ✓' : 'Simpan';
+    tombolSimpan.querySelector('span').textContent = ada ? 'Tersimpan ✓' : 'Simpan';
     tombolSimpan.setAttribute('aria-pressed', ada);
   };
   tombolSimpan.addEventListener('click', () => {
